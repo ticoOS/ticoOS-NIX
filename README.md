@@ -28,9 +28,10 @@ O comando atualiza o input `ticoos` do flake local e reconstrói o sistema com
 - `vm.nix`: alvo de máquina virtual para testes.
 - `home.nix`: configuração do usuário via Home Manager.
 
-## Versão
-
 ## Site
+
 ticoos.github.io
+
+## Versão
 
 BETA v0.1.1
