@@ -30,4 +30,7 @@ O comando atualiza o input `ticoos` do flake local e reconstrói o sistema com
 
 ## Versão
 
+## Site
+ticoos.github.io
+
 BETA v0.1.1
