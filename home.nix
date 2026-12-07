@@ -70,6 +70,7 @@ in
     zenity
     ticoosHelp
     opencode
+    cava
 
     (stdenv.mkDerivation {
       pname = "vcr-osd-mono";
