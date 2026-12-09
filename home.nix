@@ -320,10 +320,9 @@ Bem-vindo ao ticoOS! Escolha uma opção:' \
         "$mainMod SHIFT, 9, movetoworkspace, 9"
              ];
 
-     windowrule2 = [
-       "float, title:^(comandos básicos do ticoOS)$"
-       "center, title:^(comandos básicos do ticoOS)$"
-          ];
+      windowrule = [
+        "float on, center on, match:title ^(Comandos básicos do ticoOS)$"
+      ];
     };
   };
 }
