@@ -11,24 +11,7 @@ let
   gpu = if osConfig != null then (osConfig.ticoOS.gpu or "auto") else "auto";
   isVm = gpu == "vm";
   ticoosVersion = if osConfig != null then (osConfig.ticoOS.version or "0.1.1") else "0.1.1";
-  ticoosHelp = pkgs.writeShellApplication {
-    name = "ticoos-help";
-    runtimeInputs = [ pkgs.zenity ];
-    text = ''
-    zenity --info --title="Comandos básicos do ticoOS" --width=620 --height=480 --ok-label="Fechar"  --text='<b>SUPER + Q</b> _ Terminal (kitty)
-  <b>SUPER + SPACE</b> _ Launcher (rofi)
-  <b>SUPER + H</b> _ Comandos básicos
-  <b>SUPER + C</b> _ Fechar janela
-  <b>SUPER + E</b> _ Yazi (Gerenciador de arquivos)
-  <b>SUPER + M</b> _ Sair do hyprland (TTY)
-  <b>SUPER + 1..9</b> _ Trocar de workspaces 
-  <b>SUPER + SHIFT + 1..9</b> _ Mover janela workspace
-  <b>PRINT</b> _ Screenshot da tela
-  <b>PRINT + SHIFT</b> _ Screenshot em area
-  <small>Volume e brilho: teclas de mídia</small>'
-    '';
-  };
-
+  
   hyprlandEnv =
     if isVm then [
       "WLR_NO_HARDWARE_CURSORS,1"
@@ -68,7 +51,6 @@ in
     git
     yazi
     zenity
-    ticoosHelp
     opencode
 
     (stdenv.mkDerivation {
@@ -110,7 +92,7 @@ Bem-vindo ao ticoOS! Escolha uma opção:' \
           "Comandos básicos" "Abrir o site" "Entrar no Discord" "Fechar" 2>/dev/null || true)"
 
         case "$choice" in
-          "Comandos básicos") ${ticoosHelp}/bin/ticoos-help ;;
+          "Comandos básicos") ticoOShelp ;;
           "Abrir o site") xdg-open "https://ticoos.github.io" >/dev/null 2>&1 || true ;;
           "Entrar no Discord") xdg-open "https://discord.gg/RcHbENp8wj" >/dev/null 2>&1 || true ;;
           "Fechar"|"") break ;;
@@ -128,8 +110,10 @@ Bem-vindo ao ticoOS! Escolha uma opção:' \
 
   programs.git = {
     enable = true;
-    userName = "Seu Nome Aqui";
-    userEmail = "seu-email@exemplo.com";
+    settings.user = {
+      name = "Seu Nome Aqui";
+      email = "seu-email@exemplo.com";
+    };
   };
 
   programs.kitty = {
@@ -304,7 +288,7 @@ Bem-vindo ao ticoOS! Escolha uma opção:' \
         "$mainMod, C, exec, hyprctl dispatch killactive"
         "$mainMod, M, exit,"
         "$mainMod, E, exec, $terminal -e yazi"
-        "$mainMod, H, exec, ticoos-help"
+        "$mainMod, H, exec, ticoOShelp"
 
         ", XF86AudioRaiseVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"
         ", XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
@@ -334,7 +318,12 @@ Bem-vindo ao ticoOS! Escolha uma opção:' \
         "$mainMod SHIFT, 7, movetoworkspace, 7"
         "$mainMod SHIFT, 8, movetoworkspace, 8"
         "$mainMod SHIFT, 9, movetoworkspace, 9"
-      ];
+             ];
+
+     windowrule2 = [
+       "float, title:^(comandos básicos do ticoOS)$"
+       "center, title:^(comandos básicos do ticoOS)$"
+          ];
     };
   };
 }

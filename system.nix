@@ -3,6 +3,11 @@
   pkgs,
   ... 
 }: {
+  
+imports = [
+   ./modules/ticoOS-programs.nix
+   ];
+
   programs.hyprland.enable = true;
   environment.pathsToLink = [ "/share/applications" "/share/xdg-desktop-portal" ];
   fonts.fontDir.enable = true;
@@ -37,3 +42,4 @@
     options = "--delete-older-than 7d";
   };
 }
+
