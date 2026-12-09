@@ -47,7 +47,7 @@
       lib.mkSystem = mkSystem;
 
       nixosConfigurations = {
-        ticoOS = dev;
+        ticoOS-dev = dev;
         ticoOS-vm = vm;
       } // lib.optionalAttrs hasIso {
         ticoOS-iso = iso;
