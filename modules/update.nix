@@ -2,7 +2,7 @@
 let
   ticoOSupdate = pkgs.writeShellApplication {
     name = "ticoOSupdate";
-    runtimeInputs = with pkgs; [ nix git coreutils gnugrep gnused ];
+    runtimeInputs = with pkgs; [ nix git coreutils gnugrep gnused util-linux ];
     text = ''
       NIXOS_REBUILD="${config.system.build.nixos-rebuild}/bin/nixos-rebuild"
 
@@ -47,6 +47,16 @@ let
           s|S|y|Y) ;;
           *) echo "Cancelado."; exit 0 ;;
         esac
+      fi
+
+      repo_dir=/etc/nixos/ticoos
+      if [ -d "$repo_dir/.git" ]; then
+        repo_owner="$(stat -c %U "$repo_dir")"
+        echo "Buscando atualizacoes do ticoOS..."
+        runuser -u "$repo_owner" -- git -C "$repo_dir" pull --ff-only || {
+          echo "Falha no git pull. Verifique alteracoes locais ou conflitos." >&2
+          exit 1
+        }
       fi
 
       nix --extra-experimental-features 'nix-command flakes' flake update ticoos
