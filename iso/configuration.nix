@@ -20,6 +20,15 @@ EOF
       ${inputs.nixvim.inputs.systems.outPath} \
       > $out/paths
   '';
+
+  configBundle = pkgs.runCommand "ticoos-config-bundle" { } ''
+    mkdir -p $out
+    cp ${../home.nix} $out/home.nix
+    cp ${../system.nix} $out/system.nix
+    cp ${../splash.nix} $out/splash.nix
+    cp ${../flake.lock} $out/flake.lock
+    cp -r ${../modules} $out/modules
+  '';
 in
 {
   imports = [
@@ -100,6 +109,7 @@ in
   '';
 
   environment.etc."ticoos/hyprland.lua".source = liveHyprlandConfig;
+  environment.etc."ticoos/distro".source = configBundle;
 
   systemd.tmpfiles.rules = [
     "d /home/nixos/.config 0755 nixos users -"

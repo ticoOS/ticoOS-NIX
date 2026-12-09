@@ -330,45 +330,80 @@ def _install(root_mount_point):
     )
     gpu = _detect_gpu()
 
-    local_directory = os.path.join(nixos_directory, "local")
-    os.makedirs(local_directory, exist_ok=True)
-
-    generated_hardware = os.path.join(nixos_directory, "hardware-configuration.nix")
-    if os.path.exists(generated_hardware):
-        os.replace(
-            generated_hardware,
-            os.path.join(local_directory, "hardware-configuration.nix"),
+    bundle_directory = "/etc/ticoos/distro"
+    if not os.path.isdir(bundle_directory):
+        return (
+            _("Configuração do ticoOS não encontrada"),
+            _(
+                "O instalador não encontrou {path}. A ISO pode estar incompleta."
+            ).format(path=bundle_directory),
         )
+
+    status = _("Copying ticoOS configuration")
+    libcalamares.job.setprogress(0.07)
+    for name in ("home.nix", "system.nix", "splash.nix", "flake.lock"):
+        target = os.path.join(nixos_directory, name)
+        shutil.copyfile(os.path.join(bundle_directory, name), target)
+        os.chmod(target, 0o644)
+    modules_target = os.path.join(nixos_directory, "modules")
+    shutil.copytree(
+        os.path.join(bundle_directory, "modules"),
+        modules_target,
+        copy_function=shutil.copyfile,
+        dirs_exist_ok=True,
+    )
+    for current, directories, files in os.walk(modules_target):
+        for directory in directories:
+            os.chmod(os.path.join(current, directory), 0o755)
+        for filename in files:
+            os.chmod(os.path.join(current, filename), 0o644)
 
     _write(
         os.path.join(nixos_directory, "flake.nix"),
         '''{
-  inputs.ticoos.url = "github:ticoOS/ticoOS-NIX/stable";
-  outputs = { self, ticoos, ... }: {
-    nixosConfigurations.ticoOS = ticoos.lib.mkSystem {
-      modules = [ ./local ];
+  description = "ticoOS - configuracao local";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    home-manager = {
+      url = "github:nix-community/home-manager/master";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    nixvim = {
+      url = "github:nix-community/nixvim";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
+
+  outputs = { self, nixpkgs, home-manager, ... }@inputs:
+    let
+      mkSystem = { modules ? [ ] }: nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit inputs; };
+        modules = [ self.nixosModules.default ] ++ modules;
+      };
+    in
+    {
+      nixosModules.default = ./modules/default.nix;
+      lib.mkSystem = mkSystem;
+      nixosConfigurations.ticoOS = mkSystem { modules = [ ./configuration.nix ]; };
+      homeConfigurations.tico = home-manager.lib.homeManagerConfiguration {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        extraSpecialArgs = { inherit inputs; };
+        modules = [
+          ./home.nix
+          inputs.nixvim.homeManagerModules.nixvim
+        ];
+      };
+    };
 }
 ''',
     )
 
     _write(
-        os.path.join(local_directory, "hostname.nix"),
-        '{{ ... }}: {{\n  networking.hostName = {};\n}}\n'.format(
-            _nix_string(hostname)
-        ),
-    )
-    _write(
-        os.path.join(local_directory, "boot.nix"),
-        _boot_module(firmware_type, boot_device, root_is_btrfs),
-    )
-    _write(
-        os.path.join(local_directory, "gpu.nix"),
-        _gpu_module(gpu),
-    )
-    _write(
-        os.path.join(local_directory, "default.nix"),
+        os.path.join(nixos_directory, "configuration.nix"),
         '''{{ ... }}: {{
   imports = [
     ./hardware-configuration.nix
@@ -382,6 +417,20 @@ def _install(root_mount_point):
 }}
 '''.format(_nix_string(username), _nix_string(fullname)),
     )
+    _write(
+        os.path.join(nixos_directory, "hostname.nix"),
+        '{{ ... }}: {{\n  networking.hostName = {};\n}}\n'.format(
+            _nix_string(hostname)
+        ),
+    )
+    _write(
+        os.path.join(nixos_directory, "boot.nix"),
+        _boot_module(firmware_type, boot_device, root_is_btrfs),
+    )
+    _write(
+        os.path.join(nixos_directory, "gpu.nix"),
+        _gpu_module(gpu),
+    )
 
     libcalamares.utils.debug(
         "ticoOS: firmware={} boot_device={} gpu={} user={}".format(
@@ -392,22 +441,6 @@ def _install(root_mount_point):
     requirement_error = _check_requirements(root_mount_point)
     if requirement_error:
         return requirement_error
-
-    status = _("Locking ticoOS configuration")
-    libcalamares.job.setprogress(0.08)
-    subprocess.check_output(
-        _elevated(
-            [
-                "nix",
-                "--extra-experimental-features",
-                "nix-command flakes",
-                "flake",
-                "lock",
-            ]
-        ),
-        cwd=nixos_directory,
-        stderr=subprocess.STDOUT,
-    )
 
     status = _("Installing ticoOS")
     libcalamares.job.setprogress(0.1)
