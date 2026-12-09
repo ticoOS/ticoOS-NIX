@@ -4,6 +4,7 @@ colors = {
         "bg": "#FFFFFF",
         "fg": "#000000",
         "btn": "#C0C0C0",
+        "tl": "#7CB9E8"
         }
 
 commands = {
@@ -45,7 +46,7 @@ def createCommandDisplay(win, cmdList):
         displayText = f"{key} -> {action}"
         createLabel(win, displayText)
 
-window = createWindow("Comandos básicos do ticoOS", "720x450", colors["bg"])
+window = createWindow("Comandos básicos do ticoOS", "720x450", colors["tl"])
 
 createTitle(window, "Comandos Basicos do ticoOS")
 
