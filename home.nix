@@ -52,6 +52,7 @@ in
     yazi
     zenity
     opencode
+    cava
 
     (stdenv.mkDerivation {
       pname = "vcr-osd-mono";
