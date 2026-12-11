@@ -43,7 +43,7 @@ O ticoOS cresce com a ajuda de quem testa, sugere ideias e reporta bugs. Quer fa
 *  **Discord Oficial:** Entre no nosso servidor (TICO.CO|ticoOS) para conversar, tirar dúvidas e acompanhar as novidades em tempo real.
 *  **Reportar Problemas:** Encontrou algum erro? Abra uma [Issue](../../issues) aqui no GitHub descrevendo o que aconteceu.
 *  **Sugestões:** Tem ideia de alguma ferramenta nova para o ecossistema? Compartilhe com a gente!
-
+*  **E-MAIL:** henriquesimcunha@gmail.com , mande ideias , problemas , toda ajuda é bem-vinda.
 ---
 
 ##  Licença
