@@ -3,6 +3,7 @@
 import gettext
 import json
 import os
+import re
 import shutil
 import subprocess
 import traceback
@@ -199,20 +200,23 @@ def _detect_gpu():
     except Exception:
         return "auto"
 
-    lines = [
-        line
-        for line in output.splitlines()
-        if any(key in line for key in ("vga", "3d controller", "display controller"))
-    ]
-    devices = "\n".join(lines)
+    vendors = set()
+    for line in output.splitlines():
+        if not any(key in line for key in ("vga", "3d controller", "display controller")):
+            continue
+        match = re.search(r"\[([0-9a-f]{4}):[0-9a-f]{4}\]", line)
+        if match:
+            vendors.add(match.group(1))
 
-    if any(key in devices for key in ("virtio", "qxl", "vmware", "virtualbox", "red hat")):
+    # Virtual/emulated display adapters: bochs/stdvga (1234), virtio (1af4),
+    # qxl (1b36), VMware (15ad), VirtualBox (80ee), Cirrus (1013), Hyper-V (1414).
+    if vendors & {"1234", "1af4", "1b36", "15ad", "80ee", "1013", "1414"}:
         return "vm"
-    if "10de" in devices or "nvidia" in devices:
+    if "10de" in vendors:
         return "nvidia" if libcalamares.globalstorage.value("nixos_allow_unfree") else "nouveau"
-    if any(key in devices for key in ("1002", "1022", "amd", "ati")):
+    if vendors & {"1002", "1022"}:
         return "amd"
-    if "8086" in devices or "intel" in devices:
+    if "8086" in vendors:
         return "intel"
     return "auto"
 
@@ -298,6 +302,70 @@ def _write(path, text):
 
 def _nix_string(value):
     return json.dumps(value, ensure_ascii=False)
+
+
+def _read_lines(path):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return [line.strip() for line in handle if line.strip()]
+    except OSError:
+        return []
+
+
+def _read_inputs():
+    pairs = []
+    for line in _read_lines("/etc/ticoos/inputs"):
+        parts = line.split(None, 1)
+        if len(parts) == 2:
+            pairs.append((parts[0], parts[1]))
+    return pairs
+
+
+def _seed_target_store(root_mount_point):
+    """Copia o closure pré-buildado da ISO para o store de destino.
+
+    Assim o nixos-install apenas copia disco->disco (sem compilar nem baixar),
+    reduzindo drasticamente o uso de RAM e permitindo instalação offline.
+    """
+    global status
+
+    paths = _read_lines("/etc/ticoos/reference")
+    paths += [path for _, path in _read_inputs()]
+    if not paths:
+        libcalamares.utils.debug("ticoOS: nenhum closure pré-instalado na ISO")
+        return
+
+    status = _("Pré-instalando pacotes do sistema")
+    libcalamares.utils.debug(
+        "ticoOS: pré-carregando {} caminhos no store de destino".format(len(paths))
+    )
+    command = _elevated(
+        _proxy_environment()
+        + [
+            "nix",
+            "--extra-experimental-features",
+            "nix-command flakes",
+            "copy",
+            "--no-check-sigs",
+            "--to",
+            "local?root=" + root_mount_point,
+        ]
+        + paths
+    )
+    try:
+        subprocess.run(
+            command,
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+        )
+    except (OSError, subprocess.CalledProcessError) as exc:
+        output = getattr(exc, "output", b"") or b""
+        libcalamares.utils.debug(
+            "ticoOS: pré-carga ignorada: {}".format(
+                output.decode("utf-8", errors="replace")
+            )
+        )
 
 
 def _install(root_mount_point):
@@ -442,6 +510,8 @@ def _install(root_mount_point):
     if requirement_error:
         return requirement_error
 
+    _seed_target_store(root_mount_point)
+
     status = _("Installing ticoOS")
     libcalamares.job.setprogress(0.1)
 
@@ -469,6 +539,16 @@ def _install(root_mount_point):
         "ticoOS: memory={:.1f} GiB low_memory={}".format(memory_gib, memory_gib < 7.5)
     )
 
+    # Resolve every flake input from the closure embutido na ISO, sem rede.
+    input_overrides = []
+    for name, path in _read_inputs():
+        input_overrides.extend(["--override-input", name, "path:" + path])
+    libcalamares.utils.debug(
+        "ticoOS: override de inputs: {}".format(
+            ", ".join(name for name, _ in _read_inputs())
+        )
+    )
+
     command = _elevated(
         _proxy_environment()
         + [
@@ -482,6 +562,7 @@ def _install(root_mount_point):
             "internal-json",
         ]
         + install_options
+        + input_overrides
     )
 
     progress = NixProgress()

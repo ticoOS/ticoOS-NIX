@@ -21,6 +21,21 @@ EOF
       > $out/paths
   '';
 
+  # Closure de referência, pré-buildado e embutido na ISO. Ele usa exatamente os
+  # mesmos módulos/home.nix/nixvim do sistema instalado; no instalador esse
+  # closure é copiado PARA o store de destino antes do nixos-install, então a
+  # instalação só copia disco->disco (sem compilar/baixar) => pouca RAM e offline.
+  referenceToplevel =
+    inputs.self.nixosConfigurations.ticoOS-dev.config.system.build.toplevel;
+
+  inputFlakes = [
+    "nixpkgs ${inputs.nixpkgs.outPath}"
+    "home-manager ${inputs.home-manager.outPath}"
+    "nixvim ${inputs.nixvim.outPath}"
+    "nixvim/flake-parts ${inputs.nixvim.inputs.flake-parts.outPath}"
+    "nixvim/systems ${inputs.nixvim.inputs.systems.outPath}"
+  ];
+
   configBundle = pkgs.runCommand "ticoos-config-bundle" { } ''
     mkdir -p $out
     cp ${../home.nix} $out/home.nix
@@ -43,6 +58,7 @@ in
           sed -i '/^  - packagechooser$/d' config/settings.conf
           sed -i 's/requiredStorage: .*/requiredStorage: 20/' config/modules/welcome.conf
           sed -i 's/requiredRam: .*/requiredRam: 2.0/' config/modules/welcome.conf
+          sed -i '/^ *- internet$/d' config/modules/welcome.conf
         '';
       });
     })
@@ -108,8 +124,15 @@ in
     X-GNOME-Autostart-enabled=true
   '';
 
+  # Embute o closure completo do sistema instalado na própria ISO. É isto que o
+  # instalador copia para o disco (disco->disco), evitando compilar/baixar.
+  isoImage.storeContents = [ referenceToplevel ];
+
   environment.etc."ticoos/hyprland.lua".source = liveHyprlandConfig;
   environment.etc."ticoos/distro".source = configBundle;
+  environment.etc."ticoos/reference".text = "${referenceToplevel}\n";
+  environment.etc."ticoos/inputs".text =
+    lib.concatStringsSep "\n" inputFlakes + "\n";
 
   systemd.tmpfiles.rules = [
     "d /home/nixos/.config 0755 nixos users -"
@@ -142,5 +165,5 @@ in
 
   installer.cloneConfig = false;
 
-  system.extraDependencies = [ keepInputs ];
+  system.extraDependencies = [ keepInputs referenceToplevel ];
 }
