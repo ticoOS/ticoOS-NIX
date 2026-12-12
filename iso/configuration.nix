@@ -44,6 +44,20 @@ EOF
     cp ${../flake.lock} $out/flake.lock
     cp -r ${../modules} $out/modules
   '';
+
+  # Ferramentas de *build* necessárias para o nixos-install reconstruir, no store
+  # de DESTINO e sem rede, o glue específico do hardware (etc, initrd, toplevel).
+  # O runtime do sistema de referência (closure já embutido) supre as bibliotecas
+  # e pacotes finais; aqui vão compilador, coreutils, cpio/gzip/xz/zstd, kmod etc.
+  buildTools = with pkgs; [
+    stdenv stdenvNoCC python3 perl cpio gzip xz zstd bzip2 lz4 gnutar patch
+    diffutils gawk findutils gnused gnugrep which kmod jq gettext texinfo
+    gnumake gitMinimal rsync util-linux coreutils bashInteractive
+    # microcódigo e dbus não fazem parte do closure de runtime, mas são entradas
+    # de build do initrd do alvo (e o microcódigo é fixed-output, logo precisa vir
+    # da ISO).
+    microcode-intel microcode-amd dbus
+  ];
 in
 {
   imports = [
@@ -126,11 +140,14 @@ in
 
   # Embute o closure completo do sistema instalado na própria ISO. É isto que o
   # instalador copia para o disco (disco->disco), evitando compilar/baixar.
-  isoImage.storeContents = [ referenceToplevel ];
+  # buildTools permite reconstruir offline o glue específico do alvo.
+  isoImage.storeContents = [ referenceToplevel ] ++ buildTools;
 
   environment.etc."ticoos/hyprland.lua".source = liveHyprlandConfig;
   environment.etc."ticoos/distro".source = configBundle;
   environment.etc."ticoos/reference".text = "${referenceToplevel}\n";
+  environment.etc."ticoos/build-deps".text =
+    lib.concatMapStrings (path: "${path}\n") buildTools;
   environment.etc."ticoos/inputs".text =
     lib.concatStringsSep "\n" inputFlakes + "\n";
 

@@ -151,7 +151,7 @@ def _total_memory_gib():
     return 0.0
 
 
-REQUIRED_FREE_GIB = 16.0
+REQUIRED_FREE_GIB = 20.0
 REQUIRED_RAM_GIB = 2.0
 
 
@@ -330,6 +330,7 @@ def _seed_target_store(root_mount_point):
     global status
 
     paths = _read_lines("/etc/ticoos/reference")
+    paths += _read_lines("/etc/ticoos/build-deps")
     paths += [path for _, path in _read_inputs()]
     if not paths:
         libcalamares.utils.debug("ticoOS: nenhum closure pré-instalado na ISO")
