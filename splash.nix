@@ -1,13 +1,12 @@
-{ pkgs, ... }:
-{
+{pkgs, ...}: {
   console.font = "ter-v16n";
-  console.packages = [ pkgs.terminus_font ];
+  console.packages = [pkgs.terminus_font];
 
   systemd.services.ticoos-banner = {
     description = "ticoOS ASCII boot banner";
-    wantedBy = [ "multi-user.target" ];
-    after = [ "systemd-udevd.service" "systemd-modules-load.service" ];
-    before = [ "getty@tty1.service" "display-manager.service" ];
+    wantedBy = ["multi-user.target"];
+    after = ["systemd-udevd.service" "systemd-modules-load.service"];
+    before = ["getty@tty1.service" "display-manager.service"];
     serviceConfig = {
       Type = "oneshot";
       StandardOutput = "tty";

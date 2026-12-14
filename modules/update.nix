@@ -1,7 +1,11 @@
-{ config, lib, pkgs, ... }:
-let
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}: let
   ticoOSupdate = pkgs.writers.writePython3Bin "ticoOSupdate" {
-    flakeIgnore = [ "E" "W" ];
+    flakeIgnore = ["E" "W"];
     makeWrapperArgs = [
       "--prefix"
       "PATH"
@@ -17,14 +21,13 @@ let
       "${config.system.build.nixos-rebuild}/bin/nixos-rebuild"
     ];
   } (builtins.readFile ./ticoOSupdate.py);
-in
-{
-  environment.systemPackages = [ ticoOSupdate ];
+in {
+  environment.systemPackages = [ticoOSupdate];
 
   systemd.services.ticoos-update = lib.mkIf config.ticoOS.autoUpdate.enable {
     description = "ticoOS automatic update";
-    after = [ "network-online.target" ];
-    wants = [ "network-online.target" ];
+    after = ["network-online.target"];
+    wants = ["network-online.target"];
     serviceConfig = {
       Type = "oneshot";
       ExecStart = "${ticoOSupdate}/bin/ticoOSupdate --yes";
@@ -34,7 +37,7 @@ in
   };
 
   systemd.timers.ticoos-update = lib.mkIf config.ticoOS.autoUpdate.enable {
-    wantedBy = [ "timers.target" ];
+    wantedBy = ["timers.target"];
     timerConfig = {
       OnCalendar = "weekly";
       RandomizedDelaySec = "1h";

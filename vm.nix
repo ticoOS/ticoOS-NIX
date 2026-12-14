@@ -1,8 +1,12 @@
-{ config, lib, ... }: {
+{
+  config,
+  lib,
+  ...
+}: {
   ticoOS.gpu = lib.mkForce "vm";
 
   hardware.graphics.enable = true;
-  services.xserver.videoDrivers = [ "modesetting" ];
+  services.xserver.videoDrivers = ["modesetting"];
 
   users.users.${config.ticoOS.username}.initialPassword = lib.mkForce "vm";
 

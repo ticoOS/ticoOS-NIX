@@ -1,15 +1,14 @@
 {
   inputs,
   pkgs,
-  ... 
+  ...
 }: {
-  
-imports = [
-   ./modules/ticoOS-programs.nix
-   ];
+  imports = [
+    ./modules/ticoOS-programs.nix
+  ];
 
   programs.hyprland.enable = true;
-  environment.pathsToLink = [ "/share/applications" "/share/xdg-desktop-portal" ];
+  environment.pathsToLink = ["/share/applications" "/share/xdg-desktop-portal"];
   fonts.fontDir.enable = true;
 
   environment.systemPackages = [
@@ -42,4 +41,3 @@ imports = [
     options = "--delete-older-than 7d";
   };
 }
-

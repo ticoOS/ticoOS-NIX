@@ -1,8 +1,10 @@
-{ config, lib, ... }:
-let
-  cfg = config.ticoOS.cache;
-in
 {
+  config,
+  lib,
+  ...
+}: let
+  cfg = config.ticoOS.cache;
+in {
   options.ticoOS.cache = {
     enable = lib.mkEnableOption "cache binario do ticoOS";
     name = lib.mkOption {
@@ -18,7 +20,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    nix.settings.substituters = lib.mkAfter [ "https://${cfg.name}.cachix.org" ];
+    nix.settings.substituters = lib.mkAfter ["https://${cfg.name}.cachix.org"];
     nix.settings.trusted-public-keys = lib.mkAfter (
       lib.optional (cfg.publicKey != "") cfg.publicKey
     );

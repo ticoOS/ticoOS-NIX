@@ -1,8 +1,12 @@
-{ config, lib, pkgs, ... }:
 {
+  config,
+  lib,
+  pkgs,
+  ...
+}: {
   options.ticoOS = {
     gpu = lib.mkOption {
-      type = lib.types.enum [ "auto" "nvidia" "nouveau" "amd" "intel" "vm" ];
+      type = lib.types.enum ["auto" "nvidia" "nouveau" "amd" "intel" "vm"];
       default = "auto";
       description = "Perfil de driver de video usado pelo ticoOS.";
     };
@@ -38,7 +42,7 @@
     security.polkit.enable = true;
     systemd.user.services.polkit-gnome-authentication-agent-1 = {
       description = "polkit-gnome-authentication-agent-1";
-      wantedBy = [ "graphical-session.target" ];
+      wantedBy = ["graphical-session.target"];
       serviceConfig = {
         Type = "simple";
         ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
@@ -64,7 +68,7 @@
     users.users.${config.ticoOS.username} = {
       isNormalUser = true;
       description = config.ticoOS.fullname;
-      extraGroups = [ "wheel" "networkmanager" "video" "audio" ];
+      extraGroups = ["wheel" "networkmanager" "video" "audio"];
     };
 
     environment.etc."ticoos/version".text = config.ticoOS.version;

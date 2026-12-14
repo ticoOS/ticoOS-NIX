@@ -1,3 +1,3 @@
-{ lib, ... }: {
+{lib, ...}: {
   networking.hostName = lib.mkDefault "ticoOS";
 }

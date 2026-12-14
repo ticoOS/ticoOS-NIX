@@ -5,20 +5,26 @@
   osConfig ? null,
   username ? "tico",
   ...
-}:
-
-let
-  gpu = if osConfig != null then (osConfig.ticoOS.gpu or "auto") else "auto";
+}: let
+  gpu =
+    if osConfig != null
+    then (osConfig.ticoOS.gpu or "auto")
+    else "auto";
   isVm = gpu == "vm";
-  ticoosVersion = if osConfig != null then (osConfig.ticoOS.version or "0.1.2") else "0.1.2";
-  
+  ticoosVersion =
+    if osConfig != null
+    then (osConfig.ticoOS.version or "0.1.2")
+    else "0.1.2";
+
   hyprlandEnv =
-    if isVm then [
+    if isVm
+    then [
       "WLR_NO_HARDWARE_CURSORS,1"
       "WLR_RENDERER_ALLOW_SOFTWARE,1"
       "LIBGL_ALWAYS_SOFTWARE,1"
     ]
-    else if gpu == "nvidia" then [
+    else if gpu == "nvidia"
+    then [
       "LIBVA_DRIVER_NAME,nvidia"
       "GBM_BACKEND,nvidia-drm"
       "__GLX_VENDOR_LIBRARY_NAME,nvidia"
@@ -27,8 +33,7 @@ let
     else [
       "WLR_NO_HARDWARE_CURSORS,1"
     ];
-in
-{
+in {
   home.username = username;
   home.homeDirectory = "/home/${username}";
   home.stateVersion = "24.11";
@@ -72,35 +77,35 @@ in
 
     (writeShellApplication {
       name = "ticoos-welcome";
-      runtimeInputs = [ zenity xdg-utils coreutils ];
+      runtimeInputs = [zenity xdg-utils coreutils];
       text = ''
-        marker="$HOME/.config/ticoos/welcome-shown"
-        if [ -e "$marker" ]; then
-          exit 0
-        fi
+                marker="$HOME/.config/ticoos/welcome-shown"
+                if [ -e "$marker" ]; then
+                  exit 0
+                fi
 
-        mkdir -p "$(dirname "$marker")"
+                mkdir -p "$(dirname "$marker")"
 
-       while true; do  
-        choice="$(zenity --list \
-          --title="Bem-vindo ao ticoOS" \
-          --text='<span size="x-large" weight="bold">ticoOS BETA v${ticoosVersion}</span>
+               while true; do
+                choice="$(zenity --list \
+                  --title="Bem-vindo ao ticoOS" \
+                  --text='<span size="x-large" weight="bold">ticoOS BETA v${ticoosVersion}</span>
 
-Bem-vindo ao ticoOS! Escolha uma opção:' \
-          --column="Ação" \
-          --width=560 --height=380 \
-          --ok-label="Continuar" \
-          "Comandos básicos" "Abrir o site" "Entrar no Discord" "Fechar" 2>/dev/null || true)"
+        Bem-vindo ao ticoOS! Escolha uma opção:' \
+                  --column="Ação" \
+                  --width=560 --height=380 \
+                  --ok-label="Continuar" \
+                  "Comandos básicos" "Abrir o site" "Entrar no Discord" "Fechar" 2>/dev/null || true)"
 
-        case "$choice" in
-          "Comandos básicos") ticoOShelp ;;
-          "Abrir o site") xdg-open "https://ticoos.github.io" >/dev/null 2>&1 || true ;;
-          "Entrar no Discord") xdg-open "https://discord.gg/RcHbENp8wj" >/dev/null 2>&1 || true ;;
-          "Fechar"|"") break ;;
-         esac
-        done
+                case "$choice" in
+                  "Comandos básicos") ticoOShelp ;;
+                  "Abrir o site") xdg-open "https://ticoos.github.io" >/dev/null 2>&1 || true ;;
+                  "Entrar no Discord") xdg-open "https://discord.gg/RcHbENp8wj" >/dev/null 2>&1 || true ;;
+                  "Fechar"|"") break ;;
+                 esac
+                done
 
-        touch "$marker"
+                touch "$marker"
       '';
     })
   ];
@@ -164,12 +169,12 @@ Bem-vindo ao ticoOS! Escolha uma opção:' \
         layer = "top";
         position = "top";
         height = 30;
-        modules-left = [ "hyprland/workspaces" ];
-        modules-center = [ "hyprland/window" ];
-        modules-right = [ "pulseaudio" "battery" "clock" ];
-        "clock" = { format = "{:%H:%M - %d/%m}"; };
-        "battery" = { format = "{capacity}% 🔋"; };
-        "pulseaudio" = { format = "{volume}% 🔊"; };
+        modules-left = ["hyprland/workspaces"];
+        modules-center = ["hyprland/window"];
+        modules-right = ["pulseaudio" "battery" "clock"];
+        "clock" = {format = "{:%H:%M - %d/%m}";};
+        "battery" = {format = "{capacity}% 🔋";};
+        "pulseaudio" = {format = "{volume}% 🔊";};
       };
     };
     style = ''
@@ -226,9 +231,9 @@ Bem-vindo ao ticoOS! Escolha uma opção:' \
       cmp = {
         enable = true;
         settings.sources = [
-          { name = "nvim_lsp"; }
-          { name = "path"; }
-          { name = "buffer"; }
+          {name = "nvim_lsp";}
+          {name = "path";}
+          {name = "buffer";}
         ];
       };
     };
@@ -238,7 +243,7 @@ Bem-vindo ao ticoOS! Escolha uma opção:' \
         mode = "n";
         key = "<leader>pv";
         action = "<cmd>Oil<CR>";
-        options = { desc = "Abrir gerenciador de arquivos Oil"; };
+        options = {desc = "Abrir gerenciador de arquivos Oil";};
       }
     ];
   };
@@ -319,7 +324,7 @@ Bem-vindo ao ticoOS! Escolha uma opção:' \
         "$mainMod SHIFT, 7, movetoworkspace, 7"
         "$mainMod SHIFT, 8, movetoworkspace, 8"
         "$mainMod SHIFT, 9, movetoworkspace, 9"
-             ];
+      ];
 
       windowrule = [
         "float on, center on, match:title ^(Comandos básicos do ticoOS)$"

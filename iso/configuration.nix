@@ -1,16 +1,22 @@
-{ config, lib, pkgs, inputs, modulesPath, ... }:
-let
-  liveHyprlandConfig = pkgs.runCommand "ticoos-live-hyprland.lua" { } ''
-    cat ${pkgs.hyprland}/share/hypr/hyprland.lua > $out
-    cat >> $out <<'EOF'
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  modulesPath,
+  ...
+}: let
+  liveHyprlandConfig = pkgs.runCommand "ticoos-live-hyprland.lua" {} ''
+        cat ${pkgs.hyprland}/share/hypr/hyprland.lua > $out
+        cat >> $out <<'EOF'
 
-hl.on("hyprland.start", function()
-  hl.exec_cmd("sudo -E calamares")
-end)
-EOF
+    hl.on("hyprland.start", function()
+      hl.exec_cmd("sudo -E calamares")
+    end)
+    EOF
   '';
 
-  keepInputs = pkgs.runCommand "ticoos-flake-inputs" { } ''
+  keepInputs = pkgs.runCommand "ticoos-flake-inputs" {} ''
     mkdir -p $out
     printf '%s\n' \
       ${inputs.nixpkgs.outPath} \
@@ -36,7 +42,7 @@ EOF
     "nixvim/systems ${inputs.nixvim.inputs.systems.outPath}"
   ];
 
-  configBundle = pkgs.runCommand "ticoos-config-bundle" { } ''
+  configBundle = pkgs.runCommand "ticoos-config-bundle" {} ''
     mkdir -p $out
     cp ${../home.nix} $out/home.nix
     cp ${../system.nix} $out/system.nix
@@ -51,16 +57,42 @@ EOF
   # O runtime do sistema de referência (closure já embutido) supre as bibliotecas
   # e pacotes finais; aqui vão compilador, coreutils, cpio/gzip/xz/zstd, kmod etc.
   buildTools = with pkgs; [
-    stdenv stdenvNoCC python3 perl cpio gzip xz zstd bzip2 lz4 gnutar patch
-    diffutils gawk findutils gnused gnugrep which kmod jq gettext texinfo
-    gnumake gitMinimal rsync util-linux coreutils bashInteractive
+    stdenv
+    stdenvNoCC
+    python3
+    perl
+    cpio
+    gzip
+    xz
+    zstd
+    bzip2
+    lz4
+    gnutar
+    patch
+    diffutils
+    gawk
+    findutils
+    gnused
+    gnugrep
+    which
+    kmod
+    jq
+    gettext
+    texinfo
+    gnumake
+    gitMinimal
+    rsync
+    util-linux
+    coreutils
+    bashInteractive
     # microcódigo e dbus não fazem parte do closure de runtime, mas são entradas
     # de build do initrd do alvo (e o microcódigo é fixed-output, logo precisa vir
     # da ISO).
-    microcode-intel microcode-amd dbus
+    microcode-intel
+    microcode-amd
+    dbus
   ];
-in
-{
+in {
   imports = [
     "${modulesPath}/installer/cd-dvd/installation-cd-graphical-calamares.nix"
   ];
@@ -68,13 +100,15 @@ in
   nixpkgs.overlays = [
     (final: prev: {
       calamares-nixos-extensions = prev.calamares-nixos-extensions.overrideAttrs (old: {
-        postPatch = (old.postPatch or "") + ''
-          cp ${./calamares-main.py} modules/nixos/main.py
-          sed -i '/^  - packagechooser$/d' config/settings.conf
-          sed -i 's/requiredStorage: .*/requiredStorage: 20/' config/modules/welcome.conf
-          sed -i 's/requiredRam: .*/requiredRam: 2.0/' config/modules/welcome.conf
-          sed -i '/^ *- internet$/d' config/modules/welcome.conf
-        '';
+        postPatch =
+          (old.postPatch or "")
+          + ''
+            cp ${./calamares-main.py} modules/nixos/main.py
+            sed -i '/^  - packagechooser$/d' config/settings.conf
+            sed -i 's/requiredStorage: .*/requiredStorage: 20/' config/modules/welcome.conf
+            sed -i 's/requiredRam: .*/requiredRam: 2.0/' config/modules/welcome.conf
+            sed -i '/^ *- internet$/d' config/modules/welcome.conf
+          '';
       });
     })
   ];
@@ -84,7 +118,7 @@ in
   nixpkgs.config.allowUnfree = true;
 
   services.qemuGuest.enable = true;
-  boot.initrd.availableKernelModules = [ "virtio_pci" "virtio_scsi" "ahci" "sd_mod" ];
+  boot.initrd.availableKernelModules = ["virtio_pci" "virtio_scsi" "ahci" "sd_mod"];
 
   hardware.graphics.enable = true;
 
@@ -92,7 +126,7 @@ in
   services.desktopManager.gnome.enable = lib.mkForce false;
   services.xserver.desktopManager.xfce.enable = true;
   services.xserver.desktopManager.xfce.enableScreensaver = false;
-  services.xserver.videoDrivers = [ "modesetting" "vesa" ];
+  services.xserver.videoDrivers = ["modesetting" "vesa"];
 
   services.displayManager.sddm.wayland.enable = lib.mkForce false;
   services.displayManager.autoLogin = {
@@ -106,13 +140,13 @@ in
 
   users.users.nixos = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "disk" "storage" "kvm" ];
+    extraGroups = ["wheel" "disk" "storage" "kvm"];
   };
 
   security.polkit.enable = true;
   systemd.user.services.polkit-gnome-authentication-agent-1 = {
     description = "polkit-gnome-authentication-agent-1";
-    wantedBy = [ "graphical-session.target" ];
+    wantedBy = ["graphical-session.target"];
     serviceConfig = {
       Type = "simple";
       ExecStart = "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1";
@@ -142,7 +176,7 @@ in
   # Embute o closure completo do sistema instalado na própria ISO. É isto que o
   # instalador copia para o disco (disco->disco), evitando compilar/baixar.
   # buildTools permite reconstruir offline o glue específico do alvo.
-  isoImage.storeContents = [ referenceToplevel ] ++ buildTools;
+  isoImage.storeContents = [referenceToplevel] ++ buildTools;
 
   environment.etc."ticoos/hyprland.lua".source = liveHyprlandConfig;
   environment.etc."ticoos/distro".source = configBundle;
@@ -183,5 +217,5 @@ in
 
   installer.cloneConfig = false;
 
-  system.extraDependencies = [ keepInputs referenceToplevel ];
+  system.extraDependencies = [keepInputs referenceToplevel];
 }
