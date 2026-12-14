@@ -8,8 +8,10 @@ Todas as mudanças notáveis do ticoOS. Formato baseado em
 ### Adicionado
 - ISO: ferramentas de build (`stdenv`, `kmod`, `cpio`, `gzip`, `xz`, `zstd`,
   microcódigo, `dbus`, etc.) embutidas em `isoImage.storeContents` e listadas em
-  `/etc/ticoos/build-deps`, para permitir que o `nixos-install` reconstrua o
-  glue do sistema de destino **offline**. Espaço mínimo sobe para 20 GiB.
+  `/etc/ticoos/build-deps`, como base para reconstruir o glue do sistema de
+  destino sem rede. Espaço mínimo sobe para 20 GiB. A instalação **totalmente
+  offline** ainda não está completa (faltam fontes e *fixed-outputs* do grafo de
+  build).
 - CI: workflow de integração que avalia o flake e faz *dry-run* da ISO e da VM
   em push/PR.
 
