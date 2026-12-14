@@ -3,30 +3,34 @@
   lib,
   ...
 }: {
-  ticoOS.gpu = lib.mkForce "vm";
+  options.ticoOS.vm.headless = lib.mkEnableOption "modo headless, sem janela gráfica e com console serial";
 
-  hardware.graphics.enable = true;
-  services.xserver.videoDrivers = ["modesetting"];
+  config = {
+    ticoOS.gpu = lib.mkForce "vm";
 
-  users.users.${config.ticoOS.username}.initialPassword = lib.mkForce "vm";
+    hardware.graphics.enable = true;
+    services.xserver.videoDrivers = ["modesetting"];
 
-  services.displayManager.autoLogin = {
-    enable = true;
-    user = lib.mkForce config.ticoOS.username;
-  };
+    users.users.${config.ticoOS.username}.initialPassword = lib.mkForce "vm";
 
-  services.spice-vdagentd.enable = true;
-  services.qemuGuest.enable = true;
+    services.displayManager.autoLogin = {
+      enable = true;
+      user = lib.mkForce config.ticoOS.username;
+    };
 
-  virtualisation.vmVariant = {
-    virtualisation = {
-      memorySize = 8192;
-      cores = 4;
-      diskSize = 8192;
-      graphics = true;
-      qemu.options = [
-        "-display gtk,grab-on-hover=on"
-      ];
+    services.spice-vdagentd.enable = true;
+    services.qemuGuest.enable = true;
+
+    virtualisation.vmVariant = {
+      virtualisation = {
+        memorySize = 8192;
+        cores = 4;
+        diskSize = 8192;
+        graphics = !config.ticoOS.vm.headless;
+        qemu.options = lib.optionals (!config.ticoOS.vm.headless) [
+          "-display gtk,grab-on-hover=on"
+        ];
+      };
     };
   };
 }

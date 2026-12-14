@@ -16,6 +16,9 @@ Todas as mudanças notáveis do ticoOS. Formato baseado em
   em push/PR.
 - `checks` no flake (avaliação das configurações dev, ISO e VM) e saída
   `formatter` (alejandra).
+- Testes locais de boot (`tests/vm_smoke.py` e `tests/iso_smoke.py`) via
+  QEMU/KVM e QEMU Guest Agent, e pacote `.#vm-headless` para a VM sem janela.
+- Cachix: `cache.yml` passa a rodar automaticamente em push para `main`.
 
 ### Mudado
 - A versão do ticoOS agora vem do arquivo `VERSION` (fonte única), que também é

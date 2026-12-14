@@ -32,6 +32,12 @@
 
     dev = mkSystem {modules = [./hosts/ticoOS/local.nix];};
     vm = mkSystem {modules = [./vm.nix];};
+    vmHeadless = mkSystem {
+      modules = [
+        ./vm.nix
+        {ticoOS.vm.headless = true;}
+      ];
+    };
 
     iso = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
@@ -45,6 +51,7 @@
     hasIso = builtins.pathExists ./iso/configuration.nix;
     isoPackage = iso.config.system.build.isoImage;
     vmPackage = vm.config.system.build.vm;
+    vmHeadlessPackage = vmHeadless.config.system.build.vm;
 
     pkgs = nixpkgs.legacyPackages.x86_64-linux;
     noCtx = builtins.unsafeDiscardStringContext;
@@ -81,6 +88,7 @@
     packages.x86_64-linux =
       {
         vm = vmPackage;
+        vm-headless = vmHeadlessPackage;
       }
       // lib.optionalAttrs hasIso {
         default = isoPackage;
