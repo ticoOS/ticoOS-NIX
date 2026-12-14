@@ -20,4 +20,4 @@ jobs:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - name: Build VM closure
-        run: nix build .#nixosConfigurations.ticoOS-vm.config.system.build.vm --no-link
+        run: nix build .#vm --no-link
