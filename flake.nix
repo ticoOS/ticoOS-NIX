@@ -40,6 +40,24 @@
       hasIso = builtins.pathExists ./iso/configuration.nix;
       isoPackage = iso.config.system.build.isoImage;
       vmPackage = vm.config.system.build.vm;
+
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      noCtx = builtins.unsafeDiscardStringContext;
+      checks = {
+        eval-dev = pkgs.runCommand "check-eval-ticoOS-dev" { } ''
+          test -n '${noCtx dev.config.system.build.toplevel.drvPath}'
+          touch $out
+        '';
+        eval-vm = pkgs.runCommand "check-eval-ticoOS-vm" { } ''
+          test -n '${noCtx vm.config.system.build.vm.drvPath}'
+          touch $out
+        '';
+      } // lib.optionalAttrs hasIso {
+        eval-iso = pkgs.runCommand "check-eval-ticoOS-iso" { } ''
+          test -n '${noCtx isoPackage.drvPath}'
+          touch $out
+        '';
+      };
     in
     {
       nixosModules.default = ./modules/default.nix;
@@ -48,7 +66,6 @@
 
       nixosConfigurations = {
         ticoOS-dev = dev;
-        ticoOS-vm = vm;
       } // lib.optionalAttrs hasIso {
         ticoOS-iso = iso;
       };
@@ -59,6 +76,10 @@
         default = isoPackage;
         iso = isoPackage;
       };
+
+      checks.x86_64-linux = checks;
+
+      formatter.x86_64-linux = pkgs.alejandra;
 
       homeConfigurations.tico = home-manager.lib.homeManagerConfiguration {
         pkgs = nixpkgs.legacyPackages.x86_64-linux;

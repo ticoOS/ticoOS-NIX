@@ -40,4 +40,4 @@ ticoos.github.io
 
 ## Versão
 
-BETA v0.1.2
+BETA — versão atual em [`VERSION`](./VERSION).

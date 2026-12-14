@@ -21,7 +21,7 @@
 
     version = lib.mkOption {
       type = lib.types.str;
-      default = "0.1.2";
+      default = lib.strings.trim (builtins.readFile ../VERSION);
       description = "Versao do ticoOS.";
     };
 

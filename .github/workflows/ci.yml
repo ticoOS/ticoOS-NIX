@@ -17,15 +17,8 @@ jobs:
           extra_nix_config: |
             experimental-features = nix-command flakes
 
-      - name: Estrutura do flake
-        run: nix flake show --all-systems
-
-      - name: Avalia configuração de dev
-        run: nix eval .#nixosConfigurations.ticoOS-dev.config.system.build.toplevel.drvPath
+      - name: Flake check (avaliação)
+        run: nix flake check --no-build -L
 
       - name: Dry-run da ISO e da VM
-        run: >-
-          nix build
-          .#iso
-          .#nixosConfigurations.ticoOS-vm.config.system.build.vm
-          --dry-run -L
+        run: nix build .#iso .#vm --dry-run -L

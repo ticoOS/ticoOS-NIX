@@ -42,6 +42,7 @@ EOF
     cp ${../system.nix} $out/system.nix
     cp ${../splash.nix} $out/splash.nix
     cp ${../flake.lock} $out/flake.lock
+    cp ${../VERSION} $out/VERSION
     cp -r ${../modules} $out/modules
   '';
 

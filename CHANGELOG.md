@@ -14,6 +14,16 @@ Todas as mudanças notáveis do ticoOS. Formato baseado em
   build).
 - CI: workflow de integração que avalia o flake e faz *dry-run* da ISO e da VM
   em push/PR.
+- `checks` no flake (avaliação das configurações dev, ISO e VM) e saída
+  `formatter` (alejandra).
+
+### Mudado
+- A versão do ticoOS agora vem do arquivo `VERSION` (fonte única), que também é
+  incluído na configuração do sistema instalado.
+- A configuração de VM passou a ser exposta apenas como pacote `.#vm`
+  (removida de `nixosConfigurations`, pois não é um sistema autônomo).
+- CI passa a rodar `nix flake check --no-build` e o *dry-run* de `.#iso` e
+  `.#vm`.
 
 ## [0.1.2] - 2026-12-12
 

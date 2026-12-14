@@ -410,7 +410,7 @@ def _install(root_mount_point):
 
     status = _("Copying ticoOS configuration")
     libcalamares.job.setprogress(0.07)
-    for name in ("home.nix", "system.nix", "splash.nix", "flake.lock"):
+    for name in ("home.nix", "system.nix", "splash.nix", "flake.lock", "VERSION"):
         target = os.path.join(nixos_directory, name)
         shutil.copyfile(os.path.join(bundle_directory, name), target)
         os.chmod(target, 0o644)
